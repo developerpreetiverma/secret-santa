@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pine-950: #08190f;
+  --color-pine-900: #0e2a1d;
+  --color-pine: #143d2b;
+  --color-pine-700: #1b4d37;
+  --color-pine-600: #255f45;
+  --color-pine-300: #8fb3a0;
+  --color-berry: #c83b3b;
+  --color-berry-dark: #a52e2e;
+  --color-berry-light: #e8756a;
+  --color-cream: #fff8ec;
+  --color-cream-200: #f8ecd6;
+  --color-cream-300: #efdfc2;
+  --color-gold: #d9ae62;
+  --color-gold-light: #ecd09a;
+  /* Gold that is dark enough for text on cream (WCAG AA). */
+  --color-gold-ink: #7f5c1f;
+  --color-snow: #ffffff;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --shadow-glow: 0 0 0 1px rgb(217 174 98 / 0.35), 0 18px 50px -12px rgb(217 174 98 / 0.45);
+  --shadow-soft: 0 1px 2px rgb(20 61 43 / 0.06), 0 12px 32px -12px rgb(20 61 43 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(20 61 43 / 0.08), 0 24px 48px -16px rgb(20 61 43 / 0.35);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream text-pine font-sans antialiased;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-gold-light);
+    color: var(--color-pine);
+  }
+}
+
+@layer components {
+  .btn,
+  .btn-primary,
+  .btn-gold,
+  .btn-outline,
+  .btn-outline-light,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-berry text-cream hover:bg-berry-dark active:scale-[0.97];
+    box-shadow: 0 10px 24px -10px rgb(200 59 59 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  .btn-gold {
+    @apply bg-gold text-pine-900 hover:bg-gold-light active:scale-[0.97];
+    box-shadow: 0 10px 26px -10px rgb(217 174 98 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  }
+  .btn-outline {
+    @apply border-2 border-pine/15 bg-white/60 text-pine hover:border-pine/40 hover:bg-white active:scale-[0.97];
+  }
+  .btn-outline-light {
+    @apply border-2 border-cream/25 text-cream hover:border-gold hover:text-gold-light active:scale-[0.97];
+  }
+  .btn-ghost {
+    @apply px-3 py-2 text-pine/80 hover:bg-pine/5 hover:text-pine;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-sm;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-pine;
+  }
+  .field-hint {
+    @apply mt-1 text-xs text-pine/60;
+  }
+  .field {
+    @apply w-full rounded-2xl border-2 border-pine/10 bg-white px-4 py-3 text-pine placeholder:text-pine/35 transition focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20;
+  }
+  .field-error {
+    @apply border-berry/60 focus:border-berry focus:ring-berry/15;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.2em] uppercase;
+  }
+
+  /* A soft paper grain made from gradients, so there is no image to load. */
+  .paper {
+    background-color: var(--color-cream);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgb(217 174 98 / 0.12), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgb(200 59 59 / 0.06), transparent 35%),
+      radial-gradient(rgb(20 61 43 / 0.045) 1px, transparent 1px);
+    background-size: auto, auto, 22px 22px;
+  }
+  .night {
+    background-color: var(--color-pine);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 70% 20%, rgb(217 174 98 / 0.16), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 90%, rgb(200 59 59 / 0.14), transparent 60%),
+      linear-gradient(180deg, var(--color-pine-900), var(--color-pine) 55%, var(--color-pine-700));
+  }
+  .gift-tag {
+    position: relative;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: var(--shadow-soft);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Tiny twinkling string lights. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+  50% {
+    opacity: 0.35;
+    filter: none;
+  }
+}
+.twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+/* Respect both the OS setting and the in-app toggle. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) *,
+  html:not(.motion-ok) *::before,
+  html:not(.motion-ok) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
