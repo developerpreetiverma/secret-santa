@@ -47,14 +47,6 @@ function Hero() {
               How it works
             </button>
           </motion.div>
-          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream/75">
-            {["100% free", "No sign-up", "No servers, runs in your browser"].map((t) => (
-              <li key={t} className="flex items-center gap-1.5">
-                <Check className="size-4 text-gold" aria-hidden /> {t}
-              </li>
-            ))}
-          </motion.ul>
-
           {event && progress.step !== "none" && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-8 max-w-md">
               <Link to={progress.step === "setup" ? "/create" : "/draw"} className="group flex items-center gap-4 rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur transition hover:border-gold/50 hover:bg-white/10">
