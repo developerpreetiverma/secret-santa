@@ -87,16 +87,18 @@ Then open the URL Vite prints (usually http://localhost:5173).
 ## Deploy to GitHub Pages
 
 1. Create a GitHub repository (for example `secret-santa`) and push this project to its `main` branch.
-2. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs dependencies, runs the tests, builds the app and pushes the built files to a `gh-pages` branch.
-3. After the first run has created `gh-pages`, open **Settings → Pages** on GitHub, keep **Source** on **Deploy from a branch**, choose **Branch: `gh-pages`** and **`/ (root)`**, and click **Save**. You only need to do this once.
+2. On GitHub, open **Settings → Pages** and set **Source: Deploy from a branch**, **Branch: `main`**, **`/ (root)`**, then **Save**. (This is GitHub's default when you first enable Pages.)
+3. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It installs dependencies, runs the tests, builds the app, and commits the built site (`index.html`, `assets/`, `favicon.svg`, `.nojekyll`) to the root of `main`, which is what Pages serves.
 
 The site is then served at `https://<your-username>.github.io/<repo>/`.
 
-> **Blank page?** If the live site is blank and the browser console shows `GET …/src/main.jsx 404`, Pages is publishing `main` (the raw source) instead of `gh-pages` (the build). Switch the Pages branch to `gh-pages`.
+> **Heads-up:** because the workflow commits the build back to `main`, run `git pull` before your next push.
+>
+> **Blank page?** If the browser console shows `GET …/src/main.jsx 404`, Pages is serving an old copy from before the workflow's build commit. Check the Actions tab for a failed "Deploy to GitHub Pages" run.
 
 Nothing needs configuring:
 
-- `vite.config.js` uses a **relative base path** (`./`), so the same build works at any repository name or custom domain.
+- `vite.config.js` uses a **relative base path** (`./`), so the same build works at any repository name or custom domain. The development entry is `src/index.html`; the `index.html` at the repo root is the generated build.
 - The app uses **`HashRouter`** (`/#/draw`, `/#/reveal/…`), so refreshing any page or opening a shared link never hits a GitHub Pages 404.
 - There are **no API keys, secrets or environment variables.**
 
@@ -116,7 +118,9 @@ If you fork this, also update `REPO_URL` in [`src/components/ui.jsx`](src/compon
 ## Project structure
 
 ```
+index.html, assets/  Generated build (committed by the deploy workflow; don't edit)
 src/
+  index.html      Development entry page
   components/     Navbar, Snowfall, GiftBox, NameWheel, GiftCard, Confetti,
                   Decorations, ui (dialogs, empty states)
   context/        SettingsContext (sound, music, motion), EventContext (event + autosave),
