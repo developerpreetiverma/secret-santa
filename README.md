@@ -87,8 +87,12 @@ Then open the URL Vite prints (usually http://localhost:5173).
 ## Deploy to GitHub Pages
 
 1. Create a GitHub repository (for example `secret-santa`) and push this project to its `main` branch.
-2. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**. You only need to do this once.
-3. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs dependencies, runs the tests, builds the app and publishes it to `https://<your-username>.github.io/<repo>/`.
+2. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs dependencies, runs the tests, builds the app and pushes the built files to a `gh-pages` branch.
+3. After the first run has created `gh-pages`, open **Settings → Pages** on GitHub, keep **Source** on **Deploy from a branch**, choose **Branch: `gh-pages`** and **`/ (root)`**, and click **Save**. You only need to do this once.
+
+The site is then served at `https://<your-username>.github.io/<repo>/`.
+
+> **Blank page?** If the live site is blank and the browser console shows `GET …/src/main.jsx 404`, Pages is publishing `main` (the raw source) instead of `gh-pages` (the build). Switch the Pages branch to `gh-pages`.
 
 Nothing needs configuring:
 
