@@ -10,10 +10,8 @@ function useNavItems() {
   const { event } = useEvent();
   const hasEvent = Boolean(event && event.participants.length >= 3);
   return [
-    { to: "/", label: "Home", end: true },
-    { to: "/create", label: event ? "My event" : "Create" },
-    { to: "/draw", label: "Draw names", hidden: !hasEvent },
-    { to: "/share", label: "Reveal links", hidden: !event?.assignments },
+    { to: "/", label: "Names", end: true },
+    { to: "/draw", label: "Draw", hidden: !hasEvent },
     { to: "/gifts", label: "Gift ideas" },
   ].filter((item) => !item.hidden);
 }

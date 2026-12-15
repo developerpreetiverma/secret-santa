@@ -56,7 +56,7 @@ export default function Reveal() {
           <h1 className="mt-8 text-3xl font-semibold sm:text-4xl">Hmm, this gift's tag fell off</h1>
           <p className="mt-3 text-cream/70">{error}</p>
           <Link to="/" className="btn-gold mt-8">
-            Go to the homepage
+            Start your own Secret Santa
           </Link>
         </div>
       </div>

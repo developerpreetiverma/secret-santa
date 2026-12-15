@@ -10,7 +10,7 @@ Free, open source, no sign-up, no backend. Everything runs in the browser.
 
 ## Features
 
-- **Dead simple setup.** Give your team a name, type in everyone's names (or paste a whole list), and you're ready. Duplicate names are caught, and you need at least 3 people.
+- **Dead simple setup.** The site opens straight onto the setup screen, built for phones first. Give your team a name, type in everyone's names (or paste a whole list), and you're ready. Duplicate names are caught, and you need at least 3 people.
 - **The name-drawing ceremony.** Pass the device around. Each person taps their name, then:
   - **Gift box mode:** the box shakes harder and harder, names flick past like stirred chits, a 3-2-1 countdown builds, the lid pops off, and their match rises out in a burst of confetti.
   - **Wheel mode:** a countdown, then a prize wheel spins, ticks and slows down to land on the match.
@@ -99,7 +99,7 @@ The site is then served at `https://<your-username>.github.io/<repo>/`.
 Nothing needs configuring:
 
 - `vite.config.js` uses a **relative base path** (`./`), so the same build works at any repository name or custom domain. The development entry is `src/index.html`; the `index.html` at the repo root is the generated build.
-- The app uses **`HashRouter`** (`/#/draw`, `/#/reveal/…`), so refreshing any page or opening a shared link never hits a GitHub Pages 404.
+- The app uses **`HashRouter`** (`#/draw`, `#/reveal/…`), so refreshing any page or opening a shared link never hits a GitHub Pages 404.
 - There are **no API keys, secrets or environment variables.**
 
 If you fork this, also update `REPO_URL` in [`src/components/ui.jsx`](src/components/ui.jsx) so the footer's "Source" link points at your repository.
@@ -108,10 +108,8 @@ If you fork this, also update `REPO_URL` in [`src/components/ui.jsx`](src/compon
 
 | Route | Screen |
 | --- | --- |
-| `#/` | Landing page |
-| `#/create` | Team name and names (autosaved) |
-| `#/draw` | The name-drawing ceremony (gift box or wheel) |
-| `#/share` | Private reveal links and export |
+| `#/` | Team name and names (autosaved). The site opens straight here. |
+| `#/draw` | The draw: **Same room** (gift box or wheel) or **Send links** (private reveal links and export) |
 | `#/reveal/<token>` | A participant's private reveal page |
 | `#/gifts` | Gift ideas by budget |
 
@@ -121,11 +119,11 @@ If you fork this, also update `REPO_URL` in [`src/components/ui.jsx`](src/compon
 index.html, assets/  Generated build (committed by the deploy workflow; don't edit)
 src/
   index.html      Development entry page
-  components/     Navbar, Snowfall, GiftBox, NameWheel, GiftCard, Confetti,
+  components/     Navbar, ShareLinks, Snowfall, GiftBox, NameWheel, GiftCard, Confetti,
                   Decorations, ui (dialogs, empty states)
   context/        SettingsContext (sound, music, motion), EventContext (event + autosave),
                   AppContext (favourites, toasts)
-  pages/          Home, CreateEvent, DrawNames, ShareLinks, Reveal, GiftDiscovery, NotFound
+  pages/          CreateEvent, DrawNames, Reveal, GiftDiscovery
   utils/          santaAlgorithm, encryption, giftFilter, sharing, budget, sound, localStorage
   utils/__tests__ Vitest suites
   data/gifts.js   The curated gift dataset
@@ -157,14 +155,13 @@ The dataset tests check that ids are unique, categories are valid and every budg
 
 Add screenshots to `docs/screenshots/` and link them here before you share the repo:
 
-- [ ] Landing page hero (desktop)
-- [ ] Landing page on a phone
-- [ ] Adding names to the bowl
+- [ ] Adding names to the bowl (phone)
+- [ ] Adding names to the bowl (desktop)
 - [ ] Draw: "Who's picking a name?" ornaments
 - [ ] Draw: gift box mid-shake with the countdown
 - [ ] Draw: gift box reveal with confetti
 - [ ] Draw: wheel landing on a name
-- [ ] Private reveal links page
+- [ ] Draw page, Send links tab
 - [ ] Reveal page before and after unwrapping
 - [ ] Gift ideas tab with a budget selected
 

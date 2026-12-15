@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, EyeOff, Gift, Link2, Pencil, PartyPopper, RefreshCw, Shuffle } from "lucide-react";
+import { ArrowLeft, Check, EyeOff, Gift, Link2, Pencil, PartyPopper, RefreshCw, Shuffle, Smartphone } from "lucide-react";
 import Snowfall from "../components/Snowfall";
 import Confetti from "../components/Confetti";
 import GiftBox from "../components/GiftBox";
 import NameWheel from "../components/NameWheel";
+import ShareLinks from "../components/ShareLinks";
 import { NameChit, Ornament, Sparkle } from "../components/Decorations";
 import { ConfirmDialog, EmptyState } from "../components/ui";
 import { matchKeyOf, MIN_PEOPLE, teamName, useEvent } from "../context/EventContext";
@@ -102,7 +103,7 @@ function StageDecor({ names, excited }) {
   );
 }
 
-function Chooser({ event, onPick }) {
+function Chooser({ event, onPick, onShowLinks }) {
   const drawnCount = Object.keys(event.drawn).length;
   const total = event.participants.length;
   const allDone = drawnCount >= total;
@@ -118,16 +119,16 @@ function Chooser({ event, onPick }) {
             <Link to="/gifts" className="btn-gold">
               <Gift className="size-4" aria-hidden /> Browse gift ideas
             </Link>
-            <Link to="/share" className="btn-outline-light">
+            <button type="button" className="btn-outline-light" onClick={onShowLinks}>
               <Link2 className="size-4" aria-hidden /> Send reveal links
-            </Link>
+            </button>
           </div>
         </div>
       ) : (
         <>
           <p className="eyebrow text-gold">Pass the device around</p>
-          <h2 className="mt-3 text-4xl font-semibold text-balance sm:text-5xl">Who's picking a name?</h2>
-          <p className="mx-auto mt-3 max-w-lg text-cream/70">Tap your own name, draw your Secret Santa match, then hide it before passing the device on.</p>
+          <h2 className="mt-2 text-3xl font-semibold text-balance sm:text-5xl">Who's picking a name?</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-cream/70 sm:text-base">Tap your own name, draw your Secret Santa match, then hide it before passing the device on.</p>
         </>
       )}
 
@@ -140,7 +141,7 @@ function Chooser({ event, onPick }) {
         </span>
       </div>
 
-      <ul className="mx-auto mt-10 grid max-w-4xl grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+      <ul className="mx-auto mt-8 grid max-w-4xl grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
         {event.participants.map((p, i) => {
           const done = Boolean(event.drawn[p.id]);
           return (
@@ -303,8 +304,10 @@ function Stage({ event, giver, recipient, mode, onDone, onBack }) {
 
 export default function DrawNames() {
   const { event, updateEvent } = useEvent();
-  const navigate = useNavigate();
   const toast = useToast();
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") === "links" ? "links" : "room";
+  const setView = (v) => setParams(v === "links" ? { view: "links" } : {}, { replace: true });
   const [giverId, setGiverId] = useState(null);
   const [confirm, setConfirm] = useState(null); // { type: "peek", participant } | { type: "redraw" }
   const [error, setError] = useState(null);
@@ -330,7 +333,7 @@ export default function DrawNames() {
   if (!event) {
     return (
       <div className="paper">
-        <EmptyState title="The bowl is empty!" action={<Link to="/create" className="btn-primary">Add names</Link>}>
+        <EmptyState title="The bowl is empty!" action={<Link to="/" className="btn-primary">Add names</Link>}>
           Add your team's names and they'll be waiting here, ready to draw.
         </EmptyState>
       </div>
@@ -340,7 +343,7 @@ export default function DrawNames() {
   if (!ready) {
     return (
       <div className="paper">
-        <EmptyState title="Almost ready to draw" variant="berry" action={<Link to="/create" className="btn-primary"><Pencil className="size-4" aria-hidden /> Add names</Link>}>
+        <EmptyState title="Almost ready to draw" variant="berry" action={<Link to="/" className="btn-primary"><Pencil className="size-4" aria-hidden /> Add names</Link>}>
           You need at least {MIN_PEOPLE} names in the bowl to start.
         </EmptyState>
       </div>
@@ -350,7 +353,7 @@ export default function DrawNames() {
   if (error) {
     return (
       <div className="paper">
-        <EmptyState title="Santa got tangled up" variant="berry" action={<Link to="/create" className="btn-primary"><Pencil className="size-4" aria-hidden /> Check the names</Link>}>
+        <EmptyState title="Santa got tangled up" variant="berry" action={<Link to="/" className="btn-primary"><Pencil className="size-4" aria-hidden /> Check the names</Link>}>
           {error}
         </EmptyState>
       </div>
@@ -363,52 +366,72 @@ export default function DrawNames() {
   return (
     <div className="night relative min-h-[calc(100dvh-4rem)] overflow-hidden text-cream">
       <Snowfall density={0.7} />
-      <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10">
         {/* Event header */}
-        <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold sm:text-3xl">{teamName(event)}</h1>
-            <p className="mt-1 text-sm text-cream/60">{event.participants.length} people in the bowl</p>
+        <div className="mb-6 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-semibold sm:text-3xl">{teamName(event)}</h1>
+            <p className="mt-0.5 text-sm text-cream/60">{event.participants.length} people in the bowl</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div role="radiogroup" aria-label="Drawing style" className="flex rounded-full bg-black/25 p-1">
+          {!giver && (
+            <div className="flex shrink-0 items-center">
+              <Link to="/" className="btn-ghost btn-sm text-cream/70 hover:bg-white/10 hover:text-cream" aria-label="Edit names">
+                <Pencil className="size-4" aria-hidden /> <span className="hidden sm:inline">Edit</span>
+              </Link>
+              <button type="button" className="btn-ghost btn-sm text-cream/70 hover:bg-white/10 hover:text-cream" onClick={() => setConfirm({ type: "redraw" })} aria-label="Redraw all names">
+                <RefreshCw className="size-4" aria-hidden /> <span className="hidden sm:inline">Redraw</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {!giver && (
+          <div className="mb-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div role="tablist" aria-label="How are you drawing?" className="grid grid-cols-2 rounded-full bg-black/25 p-1 sm:inline-grid">
               {[
-                ["box", "Gift box", Gift],
-                ["wheel", "Wheel", Shuffle],
+                ["room", "Same room", Smartphone],
+                ["links", "Send links", Link2],
               ].map(([id, label, Icon]) => (
                 <button
                   key={id}
                   type="button"
-                  role="radio"
-                  aria-checked={event.drawMode === id}
-                  disabled={Boolean(giver)}
-                  onClick={() => updateEvent({ drawMode: id })}
-                  className={`relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${event.drawMode === id ? "text-pine-900" : "text-cream/70 hover:text-cream"}`}
+                  role="tab"
+                  aria-selected={view === id}
+                  onClick={() => setView(id)}
+                  className={`relative flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold transition ${view === id ? "text-pine-900" : "text-cream/70 hover:text-cream"}`}
                 >
-                  {event.drawMode === id && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-full bg-gold" />}
+                  {view === id && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-gold" />}
                   <Icon className="relative size-4" aria-hidden />
                   <span className="relative">{label}</span>
                 </button>
               ))}
             </div>
-            {!giver && (
-              <>
-                <Link to="/share" className="btn-outline-light btn-sm">
-                  <Link2 className="size-4" aria-hidden /> Private links
-                </Link>
-                <button type="button" className="btn-ghost btn-sm text-cream/70 hover:bg-white/10 hover:text-cream" onClick={() => setConfirm({ type: "redraw" })}>
-                  <RefreshCw className="size-4" aria-hidden /> Redraw
-                </button>
-                <Link to="/create" className="btn-ghost btn-sm text-cream/70 hover:bg-white/10 hover:text-cream">
-                  <Pencil className="size-4" aria-hidden /> Edit
-                </Link>
-              </>
+            {view === "room" && (
+              <div role="radiogroup" aria-label="Drawing style" className="flex justify-center gap-1 text-sm">
+                {[
+                  ["box", "Gift box", Gift],
+                  ["wheel", "Wheel", Shuffle],
+                ].map(([id, label, Icon]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={event.drawMode === id}
+                    onClick={() => updateEvent({ drawMode: id })}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold transition ${event.drawMode === id ? "bg-white/10 text-gold-light" : "text-cream/60 hover:text-cream"}`}
+                  >
+                    <Icon className="size-4" aria-hidden /> {label}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
-        </div>
+        )}
 
         {!event.assignments ? (
           <p className="py-20 text-center text-cream/70">Shuffling names…</p>
+        ) : view === "links" && !giver ? (
+          <ShareLinks />
         ) : (
           <AnimatePresence mode="wait">
             {giver && recipient ? (
@@ -416,6 +439,7 @@ export default function DrawNames() {
             ) : (
               <Chooser
                 event={event}
+                onShowLinks={() => setView("links")}
                 onPick={(p, done) => {
                   sfx.chime();
                   if (done) setConfirm({ type: "peek", participant: p });
@@ -449,7 +473,6 @@ export default function DrawNames() {
           updateEvent({ assignments: null, matchKey: null, drawn: {}, links: {}, linkKey: null });
           setConfirm(null);
           toast("Names are back in the bowl!");
-          navigate("/draw");
         }}
       >
         Everyone gets a brand-new match. Anyone who already picked will need to pick again, and any reveal links you've sent will show the old (wrong) match.

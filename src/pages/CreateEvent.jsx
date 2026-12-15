@@ -68,15 +68,14 @@ export default function CreateEvent() {
   };
 
   return (
-    <div className="paper min-h-full pb-20">
-      <div className="mx-auto max-w-2xl px-4 pt-10 sm:px-6 sm:pt-16">
-        <p className="eyebrow text-center text-berry">Fill the bowl</p>
-        <h1 className="mt-2 text-center text-4xl font-semibold text-balance sm:text-5xl">Who's in your Secret Santa?</h1>
-        <p className="mt-3 text-center text-pine/70">Name your team, drop everyone's name in the bowl, and start drawing. That's it.</p>
+    <div className="paper min-h-full">
+      <div className="mx-auto max-w-2xl px-4 pt-6 sm:px-6 sm:pt-12">
+        <h1 className="text-center text-3xl font-semibold text-balance sm:text-5xl">Who's in your Secret Santa?</h1>
+        <p className="mt-2 text-center text-sm text-pine/70 sm:text-base">Name your team, add everyone, then draw. That's it.</p>
 
-        <label className="mt-10 block">
+        <label className="mt-6 block sm:mt-10">
           <span className="field-label">Team name</span>
-          <input className="field text-lg" placeholder="e.g. Design Team, The Sharma Family" value={draft.name} onChange={(e) => updateEvent({ name: e.target.value })} maxLength={50} />
+          <input className="field text-lg" placeholder="e.g. Design Team" value={draft.name} onChange={(e) => updateEvent({ name: e.target.value })} maxLength={50} />
         </label>
 
         <form onSubmit={addOne} noValidate className="mt-6">
@@ -88,7 +87,8 @@ export default function CreateEvent() {
               id="person-name"
               ref={inputRef}
               className={`field ${error ? "field-error" : ""}`}
-              placeholder="Type a name and press Enter"
+              placeholder="Type a name"
+              enterKeyHint="done"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -130,7 +130,7 @@ export default function CreateEvent() {
         </AnimatePresence>
 
         {/* The bowl */}
-        <section aria-label="Names in the bowl" className="mt-8 rounded-[32px] border-2 border-dashed border-gold/50 bg-white/50 p-5 sm:p-6">
+        <section aria-label="Names in the bowl" className="mt-6 rounded-[28px] border-2 border-dashed border-gold/50 bg-white/50 p-4 sm:mt-8 sm:p-6">
           <p className="mb-4 flex items-center justify-between text-sm font-semibold" aria-live="polite">
             <span>
               {people.length} {people.length === 1 ? "name" : "names"} in the bowl
@@ -138,7 +138,7 @@ export default function CreateEvent() {
             {missing > 0 && <span className="font-normal text-pine/60">{missing} more to start</span>}
           </p>
           {people.length === 0 ? (
-            <p className="py-8 text-center text-pine/55">
+            <p className="py-6 text-center text-pine/55">
               <span className="block text-4xl" aria-hidden>
                 🎅
               </span>
@@ -174,15 +174,22 @@ export default function CreateEvent() {
 
         {event?.assignments && <p className="mt-4 text-center text-sm text-pine/60">Names have been drawn already. Adding or removing someone puts every name back in the bowl.</p>}
 
-        <div className="mt-8 flex flex-col items-center gap-3">
-          <button type="button" className="btn-gold px-10 py-4 text-base" disabled={missing > 0} onClick={() => navigate("/draw")}>
-            <Sparkles className="size-5" aria-hidden /> Let's draw names!
-          </button>
-          {event && (
+        {event && (
+          <div className="mt-4 flex justify-center">
             <button type="button" className="btn-ghost btn-sm" onClick={() => setConfirmReset(true)}>
               <RotateCcw className="size-4" aria-hidden /> Start over
             </button>
-          )}
+          </div>
+        )}
+      </div>
+
+      {/* Pinned to the bottom so the thumb always reaches it on a phone. */}
+      <div className="sticky bottom-0 z-20 mt-6 bg-gradient-to-t from-cream via-cream/95 to-cream/0 px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-2xl">
+          <button type="button" className="btn-gold w-full py-4 text-base" disabled={missing > 0} onClick={() => navigate("/draw")}>
+            <Sparkles className="size-5" aria-hidden />
+            {missing > 0 ? `Add ${missing} more ${missing === 1 ? "name" : "names"} to draw` : event?.assignments ? "Continue drawing" : "Draw names!"}
+          </button>
         </div>
       </div>
 
