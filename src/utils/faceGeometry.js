@@ -1,27 +1,7 @@
 /**
- * Face alignment for the "Santa Me" looks.
- *
- * Every photo is mapped into a fixed "face space" (FACE.W x FACE.H) where the eyes always
- * sit level at EYES_Y, EYE_DIST apart. Costumes are drawn around FACE.OVAL, so they fit
- * any photo without per-look tuning.
+ * Face geometry for "Santa Me": where the eyes are, how far apart and how tilted.
+ * Everything else (hat size, how big the person is drawn) is derived from this.
  */
-export const FACE = {
-  W: 600,
-  H: 800,
-  CX: 300,
-  EYES_Y: 300,
-  EYE_DIST: 200,
-  // Forehead to chin, cheek to cheek, relative to the eyes above.
-  OVAL: { cx: 300, cy: 372, rx: 190, ry: 252 },
-};
-
-/** Where a nose and mouth usually sit when nothing better is known. */
-export const DEFAULT_FEATURES = {
-  leftEye: { x: FACE.CX - FACE.EYE_DIST / 2, y: FACE.EYES_Y },
-  rightEye: { x: FACE.CX + FACE.EYE_DIST / 2, y: FACE.EYES_Y },
-  nose: { x: FACE.CX, y: FACE.EYES_Y + 0.58 * FACE.EYE_DIST },
-  mouth: { x: FACE.CX, y: FACE.EYES_Y + 0.98 * FACE.EYE_DIST },
-};
 
 /** Frame (eye midpoint, eye distance, tilt) from two eye points in image pixels. */
 export function frameFromEyes(a, b) {
@@ -37,44 +17,26 @@ export function frameFromEyes(a, b) {
 
 /** A best guess when no face is found: a selfie-sized face a little above centre. */
 export function fallbackFrame(width, height) {
-  return { mid: { x: width / 2, y: height * 0.42 }, dist: Math.min(width, height) * 0.2, angle: 0 };
+  return { mid: { x: width / 2, y: height * 0.38 }, dist: Math.min(width, height) * 0.16, angle: 0 };
 }
 
 /**
- * Canvas transform from image pixels into face space, including the user's manual
- * adjustment (dx/dy in face-space pixels, zoom as a multiplier).
+ * How to draw a photo so its eyes land at (x, y) with eyeDist pixels between them.
+ * Returns the drawImage rectangle. A scale floor keeps the photo reaching `minBottom`,
+ * so a tight selfie doesn't end in mid-air; `maxGrow` caps that enlargement.
  */
-export function faceTransform(frame, adjust = {}) {
-  const { dx = 0, dy = 0, zoom = 1 } = adjust;
-  return {
-    scale: (FACE.EYE_DIST / frame.dist) * zoom,
-    angle: -frame.angle,
-    origin: frame.mid,
-    tx: FACE.CX + dx,
-    ty: FACE.EYES_Y + dy,
-  };
+export function placePhoto(frame, photoW, photoH, { x, y, eyeDist, minBottom = 0, maxGrow = 1.5 }) {
+  let scale = eyeDist / frame.dist;
+  const below = photoH - frame.mid.y;
+  if (minBottom && below > 0 && y + below * scale < minBottom) {
+    scale = Math.min(scale * maxGrow, (minBottom - y) / below);
+  }
+  return { dx: x - frame.mid.x * scale, dy: y - frame.mid.y * scale, dw: photoW * scale, dh: photoH * scale, scale };
 }
 
-/** Maps an image-pixel point into face space. */
-export function toFaceSpace(point, frame, adjust) {
-  const t = faceTransform(frame, adjust);
-  const x = point.x - t.origin.x;
-  const y = point.y - t.origin.y;
-  const cos = Math.cos(t.angle);
-  const sin = Math.sin(t.angle);
-  return { x: t.tx + (x * cos - y * sin) * t.scale, y: t.ty + (x * sin + y * cos) * t.scale };
-}
-
-/** Face-space features for a frame; detected nose/mouth win over the defaults. */
-export function featuresInFaceSpace(frame, adjust, detected = {}) {
-  const map = (p) => toFaceSpace(p, frame, adjust);
-  const { dx = 0, dy = 0, zoom = 1 } = adjust ?? {};
-  // Without detection, defaults move with the manual adjustment like the photo does.
-  const shift = (p) => ({ x: FACE.CX + dx + (p.x - FACE.CX) * zoom, y: FACE.EYES_Y + dy + (p.y - FACE.EYES_Y) * zoom });
-  return {
-    leftEye: detected.leftEye ? map(detected.leftEye) : shift(DEFAULT_FEATURES.leftEye),
-    rightEye: detected.rightEye ? map(detected.rightEye) : shift(DEFAULT_FEATURES.rightEye),
-    nose: detected.nose ? map(detected.nose) : shift(DEFAULT_FEATURES.nose),
-    mouth: detected.mouth ? map(detected.mouth) : shift(DEFAULT_FEATURES.mouth),
-  };
+/** Brim centre and width for a Santa hat, in photo pixels, sitting on the forehead. */
+export function hatPlacement(frame) {
+  const up = { x: Math.sin(frame.angle), y: -Math.cos(frame.angle) };
+  const lift = frame.dist * 0.92;
+  return { x: frame.mid.x + up.x * lift, y: frame.mid.y + up.y * lift, width: frame.dist * 2.5, angle: frame.angle };
 }

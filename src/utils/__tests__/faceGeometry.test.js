@@ -1,50 +1,43 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FEATURES, FACE, fallbackFrame, featuresInFaceSpace, frameFromEyes, toFaceSpace } from "../faceGeometry";
+import { fallbackFrame, frameFromEyes, hatPlacement, placePhoto } from "../faceGeometry";
 
-const close = (p, q) => {
-  expect(p.x).toBeCloseTo(q.x, 6);
-  expect(p.y).toBeCloseTo(q.y, 6);
-};
-
-describe("face alignment", () => {
-  it("puts detected eyes exactly where the costumes expect them", () => {
-    const left = { x: 410, y: 300 };
-    const right = { x: 530, y: 310 };
-    const frame = frameFromEyes(right, left); // order doesn't matter
-    close(toFaceSpace(left, frame), DEFAULT_FEATURES.leftEye);
-    close(toFaceSpace(right, frame), DEFAULT_FEATURES.rightEye);
+describe("face geometry", () => {
+  it("measures eye midpoint, distance and tilt in either order", () => {
+    const f = frameFromEyes({ x: 160, y: 140 }, { x: 100, y: 200 });
+    expect(f.mid).toEqual({ x: 130, y: 170 });
+    expect(f.dist).toBeCloseTo(Math.hypot(60, 60), 6);
+    expect(f.angle).toBeCloseTo(-Math.PI / 4, 6);
   });
 
-  it("levels a tilted head and normalises its size", () => {
-    const left = { x: 100, y: 200 };
-    const right = { x: 160, y: 140 }; // 45° tilt, ~85px apart
-    const frame = frameFromEyes(left, right);
-    expect(frame.angle).toBeCloseTo(-Math.PI / 4, 6);
-    const l = toFaceSpace(left, frame);
-    const r = toFaceSpace(right, frame);
-    expect(r.y - l.y).toBeCloseTo(0, 6);
-    expect(r.x - l.x).toBeCloseTo(FACE.EYE_DIST, 6);
+  it("places a photo so the eyes land on the anchor at the requested size", () => {
+    const frame = frameFromEyes({ x: 400, y: 500 }, { x: 600, y: 500 });
+    const p = placePhoto(frame, 1000, 2000, { x: 540, y: 600, eyeDist: 150 });
+    expect(p.scale).toBeCloseTo(0.75, 6);
+    expect(p.dx + 500 * p.scale).toBeCloseTo(540, 6);
+    expect(p.dy + 500 * p.scale).toBeCloseTo(600, 6);
   });
 
-  it("applies the manual move and zoom around the eye line", () => {
-    const frame = frameFromEyes({ x: 0, y: 0 }, { x: 100, y: 0 });
-    const p = toFaceSpace({ x: 100, y: 0 }, frame, { dx: 10, dy: -20, zoom: 1.5 });
-    close(p, { x: FACE.CX + 10 + 1.5 * (FACE.EYE_DIST / 2), y: FACE.EYES_Y - 20 });
+  it("grows a tight selfie so it reaches the bottom, within the cap", () => {
+    const frame = frameFromEyes({ x: 300, y: 500 }, { x: 700, y: 500 });
+    const reach = placePhoto(frame, 1000, 2000, { x: 540, y: 600, eyeDist: 150, minBottom: 1350 });
+    expect(reach.dy + reach.dh).toBeCloseTo(1350, 6);
+    const capped = placePhoto(frame, 1000, 600, { x: 540, y: 600, eyeDist: 150, minBottom: 1350, maxGrow: 1.5 });
+    expect(capped.scale).toBeCloseTo((150 / 400) * 1.5, 6);
   });
 
-  it("uses detected nose and mouth, and defaults when they are missing", () => {
-    const frame = frameFromEyes({ x: 0, y: 0 }, { x: 100, y: 0 });
-    const withNose = featuresInFaceSpace(frame, {}, { nose: { x: 50, y: 70 } });
-    close(withNose.nose, { x: FACE.CX, y: FACE.EYES_Y + 140 });
-    close(withNose.mouth, DEFAULT_FEATURES.mouth);
-    const moved = featuresInFaceSpace(frame, { dx: 30, dy: 0, zoom: 1 });
-    close(moved.nose, { x: DEFAULT_FEATURES.nose.x + 30, y: DEFAULT_FEATURES.nose.y });
+  it("puts the hat above the eyes, following the tilt", () => {
+    const level = hatPlacement(frameFromEyes({ x: 0, y: 100 }, { x: 100, y: 100 }));
+    expect(level.x).toBeCloseTo(50, 6);
+    expect(level.y).toBeLessThan(100);
+    expect(level.width).toBeCloseTo(250, 6);
+    const tilted = hatPlacement(frameFromEyes({ x: 0, y: 0 }, { x: 100, y: 30 }));
+    expect(tilted.x).toBeGreaterThan(50); // head leans right, so the hat moves right
   });
 
   it("guesses a sensible face when none is detected", () => {
     const f = fallbackFrame(1000, 1400);
-    expect(f.mid).toEqual({ x: 500, y: 588 });
-    expect(f.dist).toBe(200);
+    expect(f.mid).toEqual({ x: 500, y: 532 });
+    expect(f.dist).toBe(160);
     expect(f.angle).toBe(0);
   });
 });
