@@ -17,6 +17,7 @@ Free, open source, no sign-up, no backend. Everything runs in the browser.
   - Then "Got it! Hide & pass it on" clears the screen for the next person.
 - **Private reveal links** (optional, for remote teams). One encrypted link per person, holding only their own match. Copy it, send it on WhatsApp, use the phone's share sheet, or export everything as CSV or text. Opening a link shows a wrapped gift; **Unwrap your surprise** reveals the name.
 - **Gift ideas tab.** A separate page, not tied to the draw: pick a budget (Under ₹500 up to ₹2,000) and browse about 70 curated ideas, filter by category, and save favourites. Prices are marked as indicative.
+- **Santa Me.** Upload a selfie (or take one) and get 7 festive looks: Santa Claus, Secret Santa, Cartoon Santa, Santa's Elf, Rudolph, Gingerbread and Agent Santa. Swipe or use the arrows to browse, drag and zoom to line your face up, then save or share the picture. Face finding (MediaPipe) and all the drawing happen on the device; the photo is never uploaded.
 - **Saved in your browser.** Close the tab and come back later to resume. "Start over" empties the bowl.
 - **Sound.** Synthesized sound effects (wheel ticks, box rattle, lid pop, reveal chime) and optional background music, all generated with the Web Audio API, so there are no audio files. You can mute either.
 - **Accessibility.** Follows `prefers-reduced-motion`, with an in-app animation toggle as well. Also keyboard focus styles, ARIA labels, live regions and good colour contrast.
@@ -49,6 +50,7 @@ The test suite (Vitest) covers:
 - impossible cases: fewer than 3 people, someone who can draw nobody, someone nobody can draw, Hall's-condition failures, a 3-person group with a couple
 - reveal-link encryption round-trip, tamper detection and no plaintext names in tokens
 - the gift filter
+- Santa Me face alignment (eye levelling, scaling, manual move/zoom, fallbacks)
 
 ## Privacy, and its honest limits
 
@@ -60,7 +62,7 @@ This is a frontend-only app with no server, so here is exactly what it does:
 - **What it does not protect against:** *anyone who has a link can open it.* The link itself is the secret, so send each one privately.
 - **Whoever set it up can see everything.** Their browser holds the full assignment so it can create and re-send links. If they want to stay surprised, they shouldn't open other people's links or the exported file. A dishonest organizer could peek; preventing that would need a server or a more complex cryptographic protocol, which is out of scope.
 - **Pass-the-device mode** relies on everyone not peeking. Already-picked names are marked, and replaying a reveal asks for confirmation first.
-- **No analytics, no cookies, no tracking.** The only external requests are Google Fonts. "Look it up" on a gift opens a regular web search in a new tab.
+- **No analytics, no cookies, no tracking.** The only external requests are Google Fonts and, only when you open Santa Me, the MediaPipe WebAssembly runtime from jsDelivr (version-pinned). Your selfie is processed on the device and never sent anywhere. "Look it up" on a gift opens a regular web search in a new tab.
 
 ## Tech stack
 
@@ -88,7 +90,7 @@ Then open the URL Vite prints (usually http://localhost:5173).
 
 1. Create a GitHub repository (for example `secret-santa`) and push this project to its `main` branch.
 2. On GitHub, open **Settings → Pages** and set **Source: Deploy from a branch**, **Branch: `main`**, **`/ (root)`**, then **Save**. (This is GitHub's default when you first enable Pages.)
-3. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It installs dependencies, runs the tests, builds the app, and commits the built site (`index.html`, `assets/`, `favicon.svg`, `.nojekyll`) to the root of `main`, which is what Pages serves.
+3. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It installs dependencies, runs the tests, builds the app, and commits the built site (`index.html`, `assets/`, `models/`, `favicon.svg`, `.nojekyll`) to the root of `main`, which is what Pages serves.
 
 The site is then served at `https://<your-username>.github.io/<repo>/`.
 
@@ -112,6 +114,7 @@ If you fork this, also update `REPO_URL` in [`src/components/ui.jsx`](src/compon
 | `#/draw` | The draw: **Same room** (gift box or wheel) or **Send links** (private reveal links and export) |
 | `#/reveal/<token>` | A participant's private reveal page |
 | `#/gifts` | Gift ideas by budget |
+| `#/santa-me` | Santa Me: your selfie as 7 Christmas characters |
 
 ## Project structure
 
@@ -123,8 +126,9 @@ src/
                   Decorations, ui (dialogs, empty states)
   context/        SettingsContext (sound, music, motion), EventContext (event + autosave),
                   AppContext (favourites, toasts)
-  pages/          CreateEvent, DrawNames, Reveal, GiftDiscovery
-  utils/          santaAlgorithm, encryption, giftFilter, sharing, budget, sound, localStorage
+  pages/          CreateEvent, DrawNames, Reveal, GiftDiscovery, SantaMe
+  utils/          santaAlgorithm, encryption, giftFilter, sharing, budget, sound, localStorage,
+                  faceGeometry, faceDetect, santaArt (Santa Me)
   utils/__tests__ Vitest suites
   data/gifts.js   The curated gift dataset
   hooks/          useLocalStorage
@@ -164,6 +168,7 @@ Add screenshots to `docs/screenshots/` and link them here before you share the r
 - [ ] Draw page, Send links tab
 - [ ] Reveal page before and after unwrapping
 - [ ] Gift ideas tab with a budget selected
+- [ ] Santa Me carousel on a phone
 
 ## License
 

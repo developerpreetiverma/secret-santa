@@ -13,6 +13,7 @@ function useNavItems() {
     { to: "/", label: "Names", end: true },
     { to: "/draw", label: "Draw", hidden: !hasEvent },
     { to: "/gifts", label: "Gift ideas" },
+    { to: "/santa-me", label: "Santa Me" },
   ].filter((item) => !item.hidden);
 }
 

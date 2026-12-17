@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Gift } from "lucide-react";
+import { Camera, Gift } from "lucide-react";
 import Snowfall from "../components/Snowfall";
 import Confetti from "../components/Confetti";
 import GiftBox from "../components/GiftBox";
@@ -124,9 +124,14 @@ export default function Reveal() {
         ) : (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="mt-10 flex flex-col items-center gap-4">
             <p className="text-cream/70">🤫 Shh, it's a secret!</p>
-            <Link to="/gifts" className="btn-outline-light">
-              <Gift className="size-4" aria-hidden /> Need ideas? Browse gifts
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link to="/gifts" className="btn-outline-light">
+                <Gift className="size-4" aria-hidden /> Need ideas? Browse gifts
+              </Link>
+              <Link to="/santa-me" className="btn-outline-light">
+                <Camera className="size-4" aria-hidden /> See yourself as Santa
+              </Link>
+            </div>
           </motion.div>
         )}
       </div>

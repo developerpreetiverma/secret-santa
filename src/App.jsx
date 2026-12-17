@@ -11,6 +11,7 @@ import CreateEvent from "./pages/CreateEvent";
 const DrawNames = lazy(() => import("./pages/DrawNames"));
 const Reveal = lazy(() => import("./pages/Reveal"));
 const GiftDiscovery = lazy(() => import("./pages/GiftDiscovery"));
+const SantaMe = lazy(() => import("./pages/SantaMe"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -39,6 +40,7 @@ export default function App() {
                   <Route path="/draw" element={<DrawNames />} />
                   <Route path="/reveal/:token" element={<Reveal />} />
                   <Route path="/gifts" element={<GiftDiscovery />} />
+                  <Route path="/santa-me" element={<SantaMe />} />
                   {/* Old links (/create, /share) and anything unknown land on the setup screen or the draw. */}
                   <Route path="/share" element={<Navigate to="/draw?view=links" replace />} />
                   <Route path="*" element={<Navigate to="/" replace />} />

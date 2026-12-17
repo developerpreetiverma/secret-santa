@@ -32,11 +32,11 @@ jobs:
       - run: npm run build
       - name: Commit the built site to the root of main
         run: |
-          rm -rf assets
-          cp -R dist/assets dist/index.html dist/favicon.svg dist/.nojekyll .
+          rm -rf assets models
+          cp -R dist/assets dist/models dist/index.html dist/favicon.svg dist/.nojekyll .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets index.html favicon.svg .nojekyll
+          git add -A assets models index.html favicon.svg .nojekyll
           if git diff --cached --quiet; then
             echo "Built site unchanged."
             exit 0
