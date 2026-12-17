@@ -76,32 +76,32 @@ function StartScreen({ onCamera, onUpload, onFile, error }) {
     >
       <div className="text-center">
         <p className="eyebrow text-gold">Santa Me</p>
-        <h1 className="mt-3 text-4xl leading-tight font-semibold text-balance sm:text-5xl">Your Christmas photoshoot</h1>
-        <p className="mx-auto mt-3 max-w-sm text-cream/70">One selfie, {STYLES.length} studio-quality holiday portraits. Ready in seconds.</p>
+        <h1 className="mt-2 text-3xl leading-tight font-semibold text-balance sm:text-5xl">Your Christmas photoshoot</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm text-cream/70 sm:text-base">One selfie, {STYLES.length} studio-quality holiday portraits. Ready in seconds.</p>
       </div>
 
       {/* A fanned preview of the styles */}
-      <div className="relative mx-auto mt-8 h-56 w-full max-w-xs" aria-hidden>
+      <div className="relative mx-auto mt-5 h-44 w-full max-w-xs [@media(max-height:700px)]:hidden" aria-hidden>
         {STYLES.slice(0, 5).map((style, i) => {
           const offset = i - 2;
           return (
             <motion.div
               key={style.id}
-              className="absolute top-0 left-1/2 h-52 w-40 overflow-hidden rounded-2xl border border-white/15 shadow-lift"
+              className="absolute top-0 left-1/2 h-40 w-32 overflow-hidden rounded-2xl border border-white/15 shadow-lift"
               style={{ background: `linear-gradient(155deg, ${style.swatch[0]} 0%, ${style.swatch[0]} 55%, ${style.swatch[1]} 140%)`, zIndex: 5 - Math.abs(offset) }}
               initial={{ x: "-50%", rotate: 0, opacity: 0 }}
-              animate={{ x: `calc(-50% + ${offset * 46}px)`, y: Math.abs(offset) * 10, rotate: offset * 7, opacity: 1 }}
+              animate={{ x: `calc(-50% + ${offset * 38}px)`, y: Math.abs(offset) * 8, rotate: offset * 7, opacity: 1 }}
               transition={{ delay: 0.1 + i * 0.06, type: "spring", stiffness: 140, damping: 16 }}
             >
-              <div className="absolute inset-x-0 top-10 mx-auto size-16 rounded-full bg-white/15" />
-              <div className="absolute inset-x-0 top-[6.5rem] mx-auto h-20 w-28 rounded-t-full bg-white/10" />
+              <div className="absolute inset-x-0 top-7 mx-auto size-12 rounded-full bg-white/15" />
+              <div className="absolute inset-x-0 top-[4.75rem] mx-auto h-16 w-20 rounded-t-full bg-white/10" />
               <p className="absolute inset-x-0 bottom-3 text-center text-[11px] font-bold tracking-wider text-white/90 uppercase">{style.name}</p>
             </motion.div>
           );
         })}
       </div>
 
-      <div className="mt-8 grid gap-3">
+      <div className="mt-6 grid gap-3">
         <button type="button" className="btn-gold w-full py-4 text-base" onClick={onCamera}>
           <Camera className="size-5" aria-hidden /> Take a selfie
         </button>
@@ -115,7 +115,7 @@ function StartScreen({ onCamera, onUpload, onFile, error }) {
         )}
       </div>
 
-      <ul className="mt-8 grid grid-cols-3 gap-2 text-center text-xs text-cream/70">
+      <ul className="mt-5 grid grid-cols-3 gap-2 text-center text-xs text-cream/70">
         {[
           [User, "Face the camera"],
           [Sun, "Find good light"],
@@ -321,15 +321,16 @@ export default function SantaMe() {
   };
 
   const topBar = (left, right) => (
-    <div className="mb-4 flex items-center justify-between gap-2">
+    <div className="mb-2 flex items-center justify-between gap-2">
       {left}
       {right}
     </div>
   );
-  const ghost = "btn-ghost text-cream/80 hover:bg-white/10 hover:text-cream";
+  const ghost = "btn-ghost py-1.5 text-cream/80 hover:bg-white/10 hover:text-cream";
 
+  // min-h: 4rem header plus its 1px border, so the page is exactly one screen tall.
   return (
-    <div className="night relative min-h-[calc(100dvh-4rem)] overflow-hidden text-cream">
+    <div className="night relative min-h-[calc(100dvh-4rem-1px)] overflow-hidden text-cream">
       <Snowfall density={0.4} />
       <input
         ref={uploadInput}
@@ -343,7 +344,7 @@ export default function SantaMe() {
         }}
       />
 
-      <div className="relative mx-auto max-w-xl px-4 pt-8 pb-16">
+      <div className="relative mx-auto max-w-xl px-4 pt-4 pb-4 sm:pt-6">
         <AnimatePresence mode="wait">
           {step === "working" ? (
             <WorkingScreen key="working" preview={preview} />
@@ -357,14 +358,14 @@ export default function SantaMe() {
                   <Camera className="size-5" aria-hidden /> Retake
                 </button>
               )}
-              <div className="mb-5 text-center">
-                <h1 className="text-3xl font-semibold sm:text-4xl">Put on your Santa hat</h1>
-                <p className="mx-auto mt-2 max-w-sm text-sm text-cream/70">
+              <div className="mb-3 text-center">
+                <h1 className="text-2xl font-semibold sm:text-3xl">Put on your Santa hat</h1>
+                <p className="mx-auto mt-1 max-w-sm text-xs text-cream/70 sm:text-sm">
                   {found ? "We've placed it for you. Drag to move it, pinch or use the sliders to get it just right." : "We couldn't spot your face, so drag the hat onto your head and size it to fit."}
                 </p>
               </div>
               <HatAdjuster photo={photo.current.canvas} hat={hat} onChange={setHat} onReset={() => setHat(photo.current.autoHat)} />
-              <button type="button" className="btn-gold mt-6 w-full py-4 text-base" onClick={() => goStep("results")}>
+              <button type="button" className="btn-gold mt-4 w-full py-3.5 text-base" onClick={() => goStep("results")}>
                 <Sparkles className="size-5" aria-hidden /> Create my photos
               </button>
             </motion.div>
@@ -379,7 +380,7 @@ export default function SantaMe() {
                 </button>
               )}
 
-              <div role="tablist" aria-label="What to show" className="mx-auto mb-4 grid max-w-xs grid-cols-2 rounded-full bg-black/25 p-1">
+              <div role="tablist" aria-label="What to show" className="mx-auto mb-3 grid max-w-xs grid-cols-2 rounded-full bg-black/25 p-1">
                 {[
                   ["stickers", "Stickers"],
                   ["portraits", "Portraits"],
@@ -398,8 +399,10 @@ export default function SantaMe() {
                 ))}
               </div>
 
+              {/* Sized from the screen height so the whole results screen fits without scrolling. */}
               <div
-                className="relative"
+                className="relative mx-auto w-full"
+                style={{ maxWidth: "min(100%, calc((100dvh - 23rem) * 0.8))" }}
                 role="region"
                 aria-roledescription="carousel"
                 aria-label={tab === "stickers" ? "Your Santa stickers" : "Your Christmas portraits"}
@@ -440,7 +443,7 @@ export default function SantaMe() {
                 </button>
               </div>
 
-              <p className="mt-3 text-center text-sm" aria-live="polite">
+              <p className="mt-2 text-center text-sm" aria-live="polite">
                 <span className="font-semibold">{items[index].name}</span>
                 <span className="text-cream/55">
                   {" "}
@@ -450,7 +453,7 @@ export default function SantaMe() {
               </p>
 
               {/* Style strip */}
-              <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
                 {items.map((style, i) => (
                   <button
                     key={`${tab}-${style.id}`}
@@ -458,7 +461,7 @@ export default function SantaMe() {
                     onClick={() => go(i)}
                     aria-label={`Show ${style.name}`}
                     aria-current={i === index}
-                    className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl transition ${i === index ? "ring-2 ring-gold ring-offset-2 ring-offset-pine" : "opacity-60 hover:opacity-100"}`}
+                    className={`relative h-14 w-11 shrink-0 overflow-hidden rounded-lg transition ${i === index ? "ring-2 ring-gold ring-offset-2 ring-offset-pine" : "opacity-60 hover:opacity-100"}`}
                   >
                     {shown[i] ? (
                       <img src={shown[i]} alt="" className={`size-full ${tab === "stickers" ? "bg-[#ecebe7] object-contain p-1" : "object-cover"}`} />
@@ -469,8 +472,8 @@ export default function SantaMe() {
                 ))}
               </div>
 
-              <div className="mt-5 flex gap-2">
-                <button type="button" className="btn-gold flex-1 py-4 text-base" onClick={save} disabled={!shown[index]}>
+              <div className="mx-auto mt-3 flex max-w-md gap-2">
+                <button type="button" className="btn-gold flex-1 py-3.5 text-base" onClick={save} disabled={!shown[index]}>
                   <Download className="size-5" aria-hidden /> {tab === "stickers" && index > 0 ? "Save sticker" : "Save photo"}
                 </button>
                 {share && (
@@ -485,10 +488,12 @@ export default function SantaMe() {
           )}
         </AnimatePresence>
 
-        <p className="mx-auto mt-10 flex max-w-sm items-start justify-center gap-2 text-center text-xs text-cream/50">
-          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Your photo never leaves your device. Everything happens right here in your browser.
-        </p>
+        {(step === "start" || step === "camera") && (
+          <p className="mx-auto mt-6 flex max-w-sm items-start justify-center gap-2 text-center text-xs text-cream/50">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            Your photo never leaves your device. Everything happens right here in your browser.
+          </p>
+        )}
       </div>
 
       {step === "camera" && (

@@ -13,6 +13,12 @@ const Reveal = lazy(() => import("./pages/Reveal"));
 const GiftDiscovery = lazy(() => import("./pages/GiftDiscovery"));
 const SantaMe = lazy(() => import("./pages/SantaMe"));
 
+// Full-screen tools (Santa Me) fit the phone screen exactly, so they skip the footer.
+function PageFooter() {
+  const { pathname } = useLocation();
+  return pathname.startsWith("/santa-me") ? null : <Footer />;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -47,7 +53,7 @@ export default function App() {
                 </Routes>
                 </Suspense>
               </main>
-              <Footer />
+              <PageFooter />
             </div>
           </ToastProvider>
         </FavoritesProvider>

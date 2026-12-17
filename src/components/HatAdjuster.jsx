@@ -20,7 +20,8 @@ export default function HatAdjuster({ photo, hat, onChange, onReset }) {
     if (!el) return;
     const fit = () => {
       const maxW = el.clientWidth;
-      const maxH = Math.min(window.innerHeight * 0.62, 720);
+      // Leave room for the header, title, sliders and button so the step fits one screen.
+      const maxH = Math.max(200, Math.min(window.innerHeight - 400, 720));
       const k = Math.min(maxW / photo.width, maxH / photo.height);
       setSize({ w: Math.round(photo.width * k), h: Math.round(photo.height * k) });
     };
@@ -121,7 +122,7 @@ export default function HatAdjuster({ photo, hat, onChange, onReset }) {
         />
       </div>
 
-      <div className="mx-auto mt-5 grid max-w-sm gap-4">
+      <div className="mx-auto mt-3 grid max-w-sm gap-2">
         <label className="flex items-center gap-3 text-sm">
           <Maximize2 className="size-4 shrink-0 text-gold" aria-hidden />
           <span className="w-10 shrink-0 text-cream/70">Size</span>
@@ -148,7 +149,7 @@ export default function HatAdjuster({ photo, hat, onChange, onReset }) {
             className="w-full accent-[var(--color-gold)]"
           />
         </label>
-        <button type="button" onClick={onReset} className="btn-ghost btn-sm mx-auto text-cream/70 hover:bg-white/10 hover:text-cream">
+        <button type="button" onClick={onReset} className="btn-ghost btn-sm mx-auto py-1 text-xs text-cream/70 hover:bg-white/10 hover:text-cream">
           <RotateCcw className="size-4" aria-hidden /> Put it back where it was
         </button>
       </div>
