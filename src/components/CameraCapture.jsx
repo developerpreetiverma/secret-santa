@@ -89,14 +89,13 @@ export default function CameraCapture({ onCapture, onClose, onUpload }) {
   return createPortal(
     <motion.div className="fixed inset-0 z-[70] flex flex-col bg-black text-cream" initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="dialog" aria-modal="true" aria-label="Take a selfie">
       <div className="relative flex-1 overflow-hidden">
-        <video ref={video} playsInline muted className={`absolute inset-0 size-full object-cover ${facing === "user" ? "-scale-x-100" : ""}`} />
+        {/* object-contain: the preview is exactly the picture that gets captured. */}
+        <video ref={video} playsInline muted className={`absolute inset-0 size-full object-contain ${facing === "user" ? "-scale-x-100" : ""}`} />
 
         {state === "live" && (
-          <>
-            {/* Face guide: the oval's huge shadow dims everything around it. */}
-            <div className="pointer-events-none absolute top-[44%] left-1/2 aspect-[3/4] h-[46%] max-w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-gold/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
-            <p className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm font-semibold text-cream/90 drop-shadow">Fit your face in the oval · good light helps</p>
-          </>
+          <p className="pointer-events-none absolute inset-x-0 bottom-5 mx-auto w-fit rounded-full bg-black/50 px-4 py-2 text-center text-sm font-semibold text-cream backdrop-blur">
+            Get your head and shoulders in, then tap the button
+          </p>
         )}
 
         {state === "starting" && <p className="absolute inset-0 grid place-items-center text-sm text-cream/70">Opening camera…</p>}

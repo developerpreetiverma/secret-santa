@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fallbackFrame, frameFromEyes, hatPlacement, placePhoto } from "../faceGeometry";
+import { fallbackFrame, frameFromEyes, frameFromHat, hatPlacement, placePhoto } from "../faceGeometry";
 
 describe("face geometry", () => {
   it("measures eye midpoint, distance and tilt in either order", () => {
@@ -32,6 +32,15 @@ describe("face geometry", () => {
     expect(level.width).toBeCloseTo(250, 6);
     const tilted = hatPlacement(frameFromEyes({ x: 0, y: 0 }, { x: 100, y: 30 }));
     expect(tilted.x).toBeGreaterThan(50); // head leans right, so the hat moves right
+  });
+
+  it("recovers the face from a hand-placed hat", () => {
+    const frame = frameFromEyes({ x: 210, y: 400 }, { x: 330, y: 430 });
+    const back = frameFromHat(hatPlacement(frame));
+    expect(back.mid.x).toBeCloseTo(frame.mid.x, 6);
+    expect(back.mid.y).toBeCloseTo(frame.mid.y, 6);
+    expect(back.dist).toBeCloseTo(frame.dist, 6);
+    expect(back.angle).toBeCloseTo(frame.angle, 6);
   });
 
   it("guesses a sensible face when none is detected", () => {

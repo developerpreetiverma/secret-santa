@@ -34,9 +34,20 @@ export function placePhoto(frame, photoW, photoH, { x, y, eyeDist, minBottom = 0
   return { dx: x - frame.mid.x * scale, dy: y - frame.mid.y * scale, dw: photoW * scale, dh: photoH * scale, scale };
 }
 
+// Hat brim: this many eye-distances above the eyes, and this many wide.
+const HAT_LIFT = 0.92;
+const HAT_WIDTH = 2.5;
+
 /** Brim centre and width for a Santa hat, in photo pixels, sitting on the forehead. */
 export function hatPlacement(frame) {
   const up = { x: Math.sin(frame.angle), y: -Math.cos(frame.angle) };
-  const lift = frame.dist * 0.92;
-  return { x: frame.mid.x + up.x * lift, y: frame.mid.y + up.y * lift, width: frame.dist * 2.5, angle: frame.angle };
+  const lift = frame.dist * HAT_LIFT;
+  return { x: frame.mid.x + up.x * lift, y: frame.mid.y + up.y * lift, width: frame.dist * HAT_WIDTH, angle: frame.angle };
+}
+
+/** The inverse: the face a hat placed by hand implies (the user's placement is the truth). */
+export function frameFromHat(hat) {
+  const dist = hat.width / HAT_WIDTH;
+  const up = { x: Math.sin(hat.angle), y: -Math.cos(hat.angle) };
+  return { mid: { x: hat.x - up.x * dist * HAT_LIFT, y: hat.y - up.y * dist * HAT_LIFT }, dist, angle: hat.angle };
 }
